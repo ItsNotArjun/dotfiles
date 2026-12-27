@@ -138,11 +138,6 @@ the running session.
 - **Symlinks + rename-saves:** apps that save by replacing the file (some
   editors, `sed -i`) turn the symlink into a regular file. If a config stops
   showing up in `git diff`, re-run `install.sh`.
-- **Personal bits are left out:** the campus-WiFi login script and its
-  `wifi-login` systemd units. niri's startup list and `Mod+W` still mention it,
-  guarded with `[ -x … ]`, so they are a no-op when the script is absent.
-- `rofi-calc` (needs a rofi plugin under `~/.local/lib/rofi`) and
-  `lockscreen-solid.png` are also not included.
 
 ## Daily auto-sync
 
