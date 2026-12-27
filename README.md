@@ -53,6 +53,12 @@ are missing:
 | `.local/bin/record.sh` | screen recording helper (`wl-screenrec`) |
 | `.local/bin/polkit_start.sh` | polkit agent at startup |
 | `.local/bin/clipboard_menu.sh` | wipe clipboard history |
+| `.local/bin/niri-focus-shove` | docks floating windows when the column scrolls (Mod+H / Mod+L, Mod+Shift+Wheel) |
+| `Pictures/Wallpapers/boring-aah-landscape/` | wallpapers used by Noctalia (directory + default wallpaper) |
+
+`home/.config/noctalia/config.toml` contains `{{HOME}}` where the wallpaper
+paths were; the installer **renders** that file with your actual home directory
+instead of symlinking it. Re-running the installer re-renders it.
 
 The swayidle unit uses `%h` instead of a hard-coded home directory, so it works
 for any user. The installer enables it (`systemctl --user enable
@@ -65,9 +71,20 @@ swayidle.service`) when installing into `$HOME`.
   `btop/themes/noctalia.theme`. After installing, the script creates an empty
   `~/.config/niri/noctalia.kdl` so niri starts before Noctalia's first run.
 - **Personal / private:** my campus-WiFi login script and its systemd units
-  (`wifi-login.service` / `.timer`), wallpapers, GTK bookmarks, logs, backups.
-- `.config/noctalia/config.toml` still contains absolute wallpaper paths from
-  my machine — adjust them if you clone this.
+  (`wifi-login.service` / `.timer`), GTK bookmarks, logs, backups. niri's
+  config still mentions `$HOME/.local/bin/wifi` in the startup list and on
+  Mod+W; both are guarded with `[ -x … ]` so they are a no-op when the script
+  is absent.
+- `rofi-calc` (needs a rofi plugin under `~/.local/lib/rofi` that isn't
+  tracked) and `~/.config/noctalia/lockscreen-solid.png`.
+
+## Not installed by the script
+
+The installer checks for the required commands and stops if they are missing,
+but it does not install packages. On a fresh machine you also need, by hand:
+`mate-polkit` (used by `polkit_start.sh`), `wl-clipboard` + `cliphist`,
+`wl-screenrec` (`record.sh`), and the fonts the configs name (JetBrainsMono NF,
+etc.). Optional tools are reported as notes during install.
 
 ## Restoring a backup
 

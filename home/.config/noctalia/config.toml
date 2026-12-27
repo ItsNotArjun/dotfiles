@@ -32,10 +32,10 @@ transition          = ["fade", "wipe", "disc", "stripes", "zoom", "honeycomb", "
 transition_duration = 1500
 edge_smoothness     = 0.3
 transition_on_startup = true
-directory           = "/home/arjunthakur/Pictures/Wallpapers/boring-aah-landscape"
+directory           = "{{HOME}}/Pictures/Wallpapers/boring-aah-landscape"
 
 [wallpaper.default]
-path = "/home/arjunthakur/Pictures/Wallpapers/boring-aah-landscape/wallhaven-6ql3gl.jpg"
+path = "{{HOME}}/Pictures/Wallpapers/boring-aah-landscape/wallhaven-6ql3gl.jpg"
 
 [wallpaper.automation]
 enabled                      = false

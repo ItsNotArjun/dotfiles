@@ -76,6 +76,52 @@ did_backup=0
 install_one() {
   local rel="$1" src="$SRC_ROOT/$1" dest="$DEST/$1"
 
+  # Files containing {{HOME}} are rendered as real files with your home path
+  # substituted (Noctalia's config.toml has absolute wallpaper paths).
+  if grep -qF '{{HOME}}' "$src"; then
+    local tmp esc
+    tmp="$(mktemp)"
+    esc="${DEST//&/\\&}"
+    esc="${esc//|/\\|}"
+    sed "s|{{HOME}}|$esc|g" "$src" > "$tmp"
+
+    if [ -f "$dest" ] && [ ! -L "$dest" ] && cmp -s "$tmp" "$dest"; then
+      rm -f "$tmp"
+      say "ok        $rel"
+      return 0
+    fi
+
+    if [ -d "$dest" ] && [ ! -L "$dest" ]; then
+      rm -f "$tmp"
+      echo "Cannot install $rel: $dest is a directory." >&2
+      exit 1
+    fi
+
+    if [ -e "$dest" ] || [ -L "$dest" ]; then
+      if [ "$DRY" = 1 ]; then
+        printf '  [dry-run] backup %s -> %s\n' "$rel" "$BACKUP/$rel"
+      else
+        mkdir -p "$BACKUP/$(dirname "$rel")"
+        cp -a "$dest" "$BACKUP/$rel"
+        did_backup=1
+        say "backup    $rel -> $BACKUP/$rel"
+      fi
+    fi
+
+    if [ "$DRY" = 1 ]; then
+      printf '  [dry-run] render %s ({{HOME}} -> %s)\n' "$rel" "$DEST"
+      rm -f "$tmp"
+      return 0
+    fi
+
+    mkdir -p "$DEST/$(dirname "$rel")"
+    rm -f "$dest"
+    cp "$tmp" "$dest"
+    rm -f "$tmp"
+    say "rendered  $rel"
+    return 0
+  fi
+
   if [ "$MODE" = "link" ] && [ -L "$dest" ] && [ "$(readlink -f "$dest")" = "$(readlink -f "$src")" ]; then
     say "ok        $rel"
     return 0
