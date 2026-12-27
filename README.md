@@ -86,6 +86,43 @@ but it does not install packages. On a fresh machine you also need, by hand:
 `wl-screenrec` (`record.sh`), and the fonts the configs name (JetBrainsMono NF,
 etc.). Optional tools are reported as notes during install.
 
+## Daily auto-sync
+
+`sync.sh` (repo root) commits tracked-file changes and pushes them. When
+installing into `$HOME`, `install.sh` enables and starts
+`dotfiles-sync.timer` (systemd --user), which runs it **once a day**
+(`OnCalendar=daily`, ±10 min random delay, `Persistent=true` so a missed run
+fires after the next boot).
+
+What `sync.sh` does:
+
+- `git add -u` — only files git already tracks (your symlinked configs). New
+  untracked files are never committed automatically; add those yourself.
+- If something is staged: commits with the message `auto: sync config <date>`.
+- If the local branch is ahead of `origin/main`: `git push origin HEAD`. This
+  also retries a push that failed earlier (e.g. offline).
+- Does nothing and exits 0 when there is nothing to do.
+
+Run it by hand any time with `~/dotfiles/sync.sh`.
+
+```bash
+systemctl --user list-timers dotfiles-sync.timer      # when it runs next
+systemctl --user start dotfiles-sync.service          # run now
+journalctl --user -u dotfiles-sync.service            # what happened
+```
+
+Notes and limits:
+
+- The timer's `ExecStart` is `%h/dotfiles/sync.sh`, so the repo must live at
+  `~/dotfiles` for the timer to fire (a manual `sync.sh` works anywhere).
+- Pushing needs credentials git can use without a prompt. If a push fails
+  (offline, or the remote moved), the commit stays local and the next run
+  retries the push; if the remote changed so the push is rejected, run
+  `git pull --rebase` once by hand.
+- Noctalia's `config.toml` is a rendered copy, not a symlink, so edits Noctalia
+  makes to it are not picked up by `sync.sh`. Generated theme files are not
+  tracked either.
+
 ## Restoring a backup
 
 ```bash

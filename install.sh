@@ -184,15 +184,24 @@ if [ ! -e "$NOCTALIA_KDL" ]; then
   fi
 fi
 
-# --- 4. systemd user unit (only for a real install into $HOME) ----------------
+# --- 4. systemd user units (only for a real install into $HOME) ---------------
 REAL_DEST="$(cd "$DEST" 2>/dev/null && pwd || true)"
-if [ "$DRY" = 0 ] && [ "$REAL_DEST" = "$HOME" ] && [ -f "$DEST/.config/systemd/user/swayidle.service" ] && command -v systemctl >/dev/null 2>&1; then
+if [ "$DRY" = 0 ] && [ "$REAL_DEST" = "$HOME" ] && command -v systemctl >/dev/null 2>&1; then
   systemctl --user daemon-reload 2>/dev/null || true
-  if systemctl --user enable swayidle.service >/dev/null 2>&1; then
-    say "enabled   swayidle.service (systemd --user)"
-  else
-    say "note: enable lock-on-sleep yourself with:"
-    say "      systemctl --user daemon-reload && systemctl --user enable swayidle.service"
+  for unit in swayidle.service dotfiles-sync.timer; do
+    [ -f "$DEST/.config/systemd/user/$unit" ] || continue
+    if systemctl --user enable "$unit" >/dev/null 2>&1; then
+      say "enabled   $unit (systemd --user)"
+    else
+      say "note: enable it yourself: systemctl --user enable $unit"
+    fi
+  done
+  if [ -f "$DEST/.config/systemd/user/dotfiles-sync.timer" ] && ! systemctl --user is-active --quiet dotfiles-sync.timer; then
+    if systemctl --user start dotfiles-sync.timer 2>/dev/null; then
+      say "started   dotfiles-sync.timer"
+    else
+      say "note: start the timer yourself: systemctl --user start dotfiles-sync.timer"
+    fi
   fi
 fi
 

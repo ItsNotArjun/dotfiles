@@ -1,0 +1,6 @@
+[Unit]
+Description=Commit and push dotfiles changes
+
+[Service]
+Type=oneshot
+ExecStart=%h/dotfiles/sync.sh
