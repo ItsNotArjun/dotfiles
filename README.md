@@ -1,131 +1,183 @@
 # dotfiles
 
-My current Linux setup: [niri](https://github.com/YaLTeR/niri) (Wayland
-compositor) + [Noctalia](https://github.com/noctalia-dev/noctalia) (shell), with
-kitty, rofi, fastfetch, btop and a few helper scripts, on Fedora.
+**Fedora 44 · niri · Noctalia** — my personal Linux desktop: the scrollable-tiling
+[niri](https://github.com/YaLTeR/niri) compositor with the
+[Noctalia](https://github.com/noctalia-dev/noctalia) shell, plus kitty, rofi,
+fastfetch, btop and a few small helper scripts.
+
+Everything is installed by one script (`install.sh`) that symlinks the configs
+into place, backs up whatever it replaces, and enables a daily systemd timer that
+commits and pushes changes.
+
+## Preview
+
+<!-- Add a desktop screenshot here:
+     ![Desktop](assets/preview.png)
+     (put the image in assets/ first) -->
+
+## What I use
+
+| Layer | Choice |
+| --- | --- |
+| OS | Fedora Linux 44 (Workstation) |
+| Compositor | niri 26.04 — scrollable tiling, Wayland |
+| Desktop shell | Noctalia v5.4.1 — bar, launcher, notifications, lock screen, theming |
+| Terminal | kitty 0.47 |
+| Launcher | rofi (`drun`) |
+| System info / monitor | fastfetch, btop |
+| Idle / lock | swayidle → `lock.sh` (Noctalia lock) |
+| Clipboard | wl-clipboard + cliphist, toggled/cleared from niri keybinds |
+| Floating windows | `niri-focus-shove` — docks floats in a bottom-right deck when the column scrolls |
+| Theme | custom Noctalia palette **Rofi Muted Red**; wallpapers in `Pictures/Wallpapers/boring-aah-landscape` |
+| Config sync | symlink installer + daily systemd user timer (see [Auto-sync](#daily-auto-sync)) |
+
+## Keybindings
+
+`Mod` is Super. A selection — `Mod+Shift+Slash` opens niri's full hotkey overlay,
+and the complete list lives in [`home/.config/niri/config.kdl`](home/.config/niri/config.kdl).
+
+| Keys | Action |
+| --- | --- |
+| `Mod+A` / `Mod+Space` / `Mod+Slash` | App launcher (rofi) |
+| `Mod+T` / `Mod+Return` | Terminal (kitty) |
+| `Mod+E` | File manager (nautilus) |
+| `Mod+B` | Browser (Zen, via flatpak) |
+| `Mod+S` | Noctalia control center |
+| `Mod+V` / `Mod+N` | Noctalia clipboard panel |
+| `Mod+Shift+V` | Wipe clipboard history |
+| `Alt+Tab` | Noctalia window switcher (hold) |
+| `Mod+Shift+T` | Wallpaper picker |
+| `Mod+Shift+Comma` | Noctalia settings |
+| `Mod+H` / `Mod+L` | Focus column left / right — also parks floating windows |
+| `Mod+Shift+H` / `Mod+Shift+L` | Move column left / right |
+| `Mod+J` / `Mod+K` | Workspace down / up |
+| `Mod+1…9` | Focus workspace |
+| `Mod+Z` / `Mod+Q` | Toggle floating / close window |
+| `Mod+Grave` | Overview |
+| `Mod+Escape` | Lock screen |
+| `Mod+Shift+E` | Quit niri |
+| `Print` / `Mod+P` | Screenshot (region; `Ctrl+Print` full screen, `Alt+Print` window) |
+
+## Repository layout
+
+```
+dotfiles/
+├── install.sh          # dependency check, symlink installer, backups, enables systemd units
+├── sync.sh             # commit + push tracked changes (run daily by dotfiles-sync.timer)
+├── home/               # mirrors $HOME — every file here is linked into place
+│   ├── .config/
+│   │   ├── niri/config.kdl
+│   │   ├── noctalia/config.toml + palettes/
+│   │   ├── kitty/kitty.conf
+│   │   ├── rofi/config.rasi
+│   │   ├── fastfetch/, btop/
+│   │   ├── gtk-3.0/, gtk-4.0/
+│   │   └── systemd/user/       # swayidle.service, dotfiles-sync.{service,timer}
+│   ├── .local/bin/             # lock.sh, record.sh, polkit_start.sh, clipboard_menu.sh, niri-focus-shove
+│   └── Pictures/Wallpapers/boring-aah-landscape/
+└── README.md
+```
+
+## Requirements
+
+`install.sh` **checks** for these and stops if any is missing (it does not install
+packages):
+
+| Needed | For |
+| --- | --- |
+| `niri`, `noctalia`, `kitty`, `rofi` | required — checked by the installer |
+| `swayidle` | lock on sleep (`swayidle.service`) |
+| `wl-paste` (wl-clipboard) + `cliphist` | clipboard history watchers and the wipe helper |
+| `fastfetch`, `btop` | configs included for them |
+| `wl-screenrec` | default recorder in `record.sh` |
+| `mate-polkit` | polkit agent started by `polkit_start.sh` |
+| JetBrainsMono NF (and the fonts named in kitty/rofi) | UI + terminal fonts |
+
+Also referenced by keybinds: `nautilus`, `flatpak` Zen Browser, `hex` (dictation),
+`gnome-calculator`. Noctalia v5 is installed from its own docs.
 
 ## Install
 
 ```bash
 git clone https://github.com/ItsNotArjun/dotfiles ~/dotfiles
+~/dotfiles/install.sh --dry-run     # see what would happen
 ~/dotfiles/install.sh
 ```
 
-`install.sh` walks `home/` and links every file into your home directory
-(symlinks, so edits in `~/.config` show up in `git diff` and `git pull` updates
-the live config). Anything it replaces is first copied to
-`~/.dotfiles-backup/<timestamp>/`. Re-running it is safe and idempotent.
+The installer:
 
-Options:
+- links every file under `home/` into `~/.config`, `~/.local/bin`,
+  `~/Pictures/Wallpapers` … (symlinks, so edits in place are tracked by git);
+- backs up anything it replaces to `~/.dotfiles-backup/<timestamp>/`;
+- renders `~/.config/noctalia/config.toml` as a real file, substituting `{{HOME}}`
+  (used for wallpaper paths) with your home directory;
+- creates an empty `~/.config/niri/noctalia.kdl` so niri starts before Noctalia's
+  first run;
+- enables `swayidle.service` and `dotfiles-sync.timer` (systemd `--user`).
 
 | Flag | What it does |
 | --- | --- |
-| `--copy` | copy files instead of symlinking them |
-| `--dest DIR` | install into `DIR` instead of `$HOME` (for testing) |
+| `--copy` | copy files instead of symlinking |
+| `--dest DIR` | install into `DIR` instead of `$HOME` (testing) |
 | `--dry-run` | print what would happen, change nothing |
 | `--no-deps` | skip the dependency check |
 
-## Prerequisites
+Re-running it is safe and idempotent. A log out / niri restart picks up the new
+config; `niri validate -c ~/.config/niri/config.kdl` checks it without touching
+the running session.
 
-`install.sh` checks for the required commands first and refuses to run if any
-are missing:
+## Notes
 
-- **Required:** `niri`, `noctalia`, `kitty`, `rofi`
-- **Optional** (a note is printed if missing): `swayidle` (lock on sleep),
-  `wl-paste` + `cliphist` (clipboard history), `fastfetch`, `btop`,
-  `wl-screenrec` (`record.sh` default recorder)
-
-## What's included
-
-| Path | What it is |
-| --- | --- |
-| `.config/niri/config.kdl` | niri config: layout, keybinds, rules |
-| `.config/niri/noctalia.kdl` | see *generated* below |
-| `.config/noctalia/config.toml` | Noctalia settings |
-| `.config/noctalia/palettes/*.json` | saved Noctalia palettes |
-| `.config/kitty/kitty.conf` | kitty terminal config |
-| `.config/rofi/config.rasi` | rofi launcher theme/config |
-| `.config/fastfetch/` | fastfetch config + ascii art |
-| `.config/btop/btop.conf` | btop settings |
-| `.config/gtk-3.0/`, `.config/gtk-4.0/` | GTK settings + Noctalia CSS import |
-| `.config/systemd/user/swayidle.service` | locks on sleep via `lock.sh` |
-| `.local/bin/lock.sh` | lock screen (Noctalia) |
-| `.local/bin/record.sh` | screen recording helper (`wl-screenrec`) |
-| `.local/bin/polkit_start.sh` | polkit agent at startup |
-| `.local/bin/clipboard_menu.sh` | wipe clipboard history |
-| `.local/bin/niri-focus-shove` | docks floating windows when the column scrolls (Mod+H / Mod+L, Mod+Shift+Wheel) |
-| `Pictures/Wallpapers/boring-aah-landscape/` | wallpapers used by Noctalia (directory + default wallpaper) |
-
-`home/.config/noctalia/config.toml` contains `{{HOME}}` where the wallpaper
-paths were; the installer **renders** that file with your actual home directory
-instead of symlinking it. Re-running the installer re-renders it.
-
-The swayidle unit uses `%h` instead of a hard-coded home directory, so it works
-for any user. The installer enables it (`systemctl --user enable
-swayidle.service`) when installing into `$HOME`.
-
-## Not included
-
-- **Generated by Noctalia** (recreated on first run, don't edit by hand):
-  `niri/noctalia.kdl`, `kitty/themes/noctalia.conf`, `gtk-*/noctalia*.css`,
-  `btop/themes/noctalia.theme`. After installing, the script creates an empty
-  `~/.config/niri/noctalia.kdl` so niri starts before Noctalia's first run.
-- **Personal / private:** my campus-WiFi login script and its systemd units
-  (`wifi-login.service` / `.timer`), GTK bookmarks, logs, backups. niri's
-  config still mentions `$HOME/.local/bin/wifi` in the startup list and on
-  Mod+W; both are guarded with `[ -x … ]` so they are a no-op when the script
-  is absent.
-- `rofi-calc` (needs a rofi plugin under `~/.local/lib/rofi` that isn't
-  tracked) and `~/.config/noctalia/lockscreen-solid.png`.
-
-## Not installed by the script
-
-The installer checks for the required commands and stops if they are missing,
-but it does not install packages. On a fresh machine you also need, by hand:
-`mate-polkit` (used by `polkit_start.sh`), `wl-clipboard` + `cliphist`,
-`wl-screenrec` (`record.sh`), and the fonts the configs name (JetBrainsMono NF,
-etc.). Optional tools are reported as notes during install.
+- **Noctalia-generated files are not tracked** — they are written by Noctalia's
+  template processor when it starts with a palette: `niri/noctalia.kdl`,
+  `kitty/themes/noctalia.conf`, `gtk-3.0/noctalia.css`, `gtk-4.0/noctalia.css`,
+  `btop/themes/noctalia.theme`. Don't hand-edit those; change the palette in
+  Noctalia instead.
+- **`noctalia/config.toml` is a rendered copy**, not a symlink, so changes
+  Noctalia makes to it are not reflected in this repo automatically.
+- **Symlinks + rename-saves:** apps that save by replacing the file (some
+  editors, `sed -i`) turn the symlink into a regular file. If a config stops
+  showing up in `git diff`, re-run `install.sh`.
+- **Personal bits are left out:** the campus-WiFi login script and its
+  `wifi-login` systemd units. niri's startup list and `Mod+W` still mention it,
+  guarded with `[ -x … ]`, so they are a no-op when the script is absent.
+- `rofi-calc` (needs a rofi plugin under `~/.local/lib/rofi`) and
+  `lockscreen-solid.png` are also not included.
 
 ## Daily auto-sync
 
-`sync.sh` (repo root) commits tracked-file changes and pushes them. When
-installing into `$HOME`, `install.sh` enables and starts
-`dotfiles-sync.timer` (systemd --user), which runs it **once a day**
-(`OnCalendar=daily`, ±10 min random delay, `Persistent=true` so a missed run
-fires after the next boot).
+`dotfiles-sync.timer` runs `sync.sh` once a day (`OnCalendar=daily`, ±10 min
+delay, `Persistent=true` so a missed run fires after boot):
 
-What `sync.sh` does:
-
-- `git add -u` — only files git already tracks (your symlinked configs). New
-  untracked files are never committed automatically; add those yourself.
-- If something is staged: commits with the message `auto: sync config <date>`.
-- If the local branch is ahead of `origin/main`: `git push origin HEAD`. This
-  also retries a push that failed earlier (e.g. offline).
-- Does nothing and exits 0 when there is nothing to do.
-
-Run it by hand any time with `~/dotfiles/sync.sh`.
+- `git add -u` — tracked files only; new untracked files are never added
+  automatically;
+- commits anything staged as `auto: sync config <date>`;
+- pushes to `origin` when local is ahead (this also retries earlier failed
+  pushes). Does nothing when there are no changes.
 
 ```bash
-systemctl --user list-timers dotfiles-sync.timer      # when it runs next
-systemctl --user start dotfiles-sync.service          # run now
-journalctl --user -u dotfiles-sync.service            # what happened
+systemctl --user list-timers dotfiles-sync.timer   # next run
+systemctl --user start dotfiles-sync.service       # run now
+journalctl --user -u dotfiles-sync.service -n 20   # what happened
+~/dotfiles/sync.sh                                 # or run by hand
 ```
 
-Notes and limits:
-
-- The timer's `ExecStart` is `%h/dotfiles/sync.sh`, so the repo must live at
-  `~/dotfiles` for the timer to fire (a manual `sync.sh` works anywhere).
-- Pushing needs credentials git can use without a prompt. If a push fails
-  (offline, or the remote moved), the commit stays local and the next run
-  retries the push; if the remote changed so the push is rejected, run
-  `git pull --rebase` once by hand.
-- Noctalia's `config.toml` is a rendered copy, not a symlink, so edits Noctalia
-  makes to it are not picked up by `sync.sh`. Generated theme files are not
-  tracked either.
+The timer's `ExecStart` is `%h/dotfiles/sync.sh`, so the repo must stay at
+`~/dotfiles`. If the remote moved ahead (pushed from elsewhere) the push is
+rejected until you `git pull --rebase` once.
 
 ## Restoring a backup
 
 ```bash
-# replace symlinks with the files that were there before
+# put back the files that were there before install.sh ran
 cp -a ~/.dotfiles-backup/<timestamp>/. ~/
 ```
+
+## Credits
+
+- [niri](https://github.com/YaLTeR/niri) by Ivan Molodetskikh and
+  [Noctalia](https://github.com/noctalia-dev/noctalia) — the compositor and shell
+  this setup is built around.
+- Configs, helper scripts and the `swayidle`/polkit setup started from
+  [hakuimaku/hakuspace](https://github.com/hakuimaku/hakuspace) and were adapted
+  to Noctalia; `hakufetch.txt` comes from the same place.
