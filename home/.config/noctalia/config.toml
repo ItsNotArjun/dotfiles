@@ -1,0 +1,174 @@
+# Noctalia config — Rofi Muted Red (final, 2026-12-05)
+# Design port from the review bundle; installed and live.
+# Precedence: settings.toml wins on conflict. The style keys here mirror the
+# live state so a state reset reproduces the same look.
+
+[include]
+autoload = false          # ignore bar-glass.toml / launcher-spotlight.toml / panels-glass.toml
+
+[accessibility]
+ui_scale = 0.75
+
+[theme]
+mode              = "dark"
+shell_mode        = "follow"
+source            = "custom"
+custom_palette    = "rofi-muted-red"
+wallpaper_scheme  = "m3-content"
+sync_color_scheme = true
+pure_black_dark   = false
+
+[theme.templates]
+enable_builtin_templates   = true    # App themes: btop, gtk3, gtk4, kitty, niri, qt
+enable_community_templates = false   # Fastfetch only (palette-driven logo/display colors)
+builtin_ids                = ["btop", "gtk3", "gtk4", "kitty", "niri", "qt"]
+community_ids              = []
+
+[wallpaper]
+enabled             = true
+fill_mode           = "crop"
+fill_color          = "#111111"
+transition          = ["fade", "wipe", "disc", "stripes", "zoom", "honeycomb", "vortex", "pixel", "diamond", "golden", "melt", "crt"]
+transition_duration = 1500
+edge_smoothness     = 0.3
+transition_on_startup = true
+directory           = "/home/arjunthakur/Pictures/Wallpapers/boring-aah-landscape"
+
+[wallpaper.default]
+path = "/home/arjunthakur/Pictures/Wallpapers/boring-aah-landscape/wallhaven-6ql3gl.jpg"
+
+[wallpaper.automation]
+enabled                      = false
+interval_seconds             = 300
+order                        = "random"
+recursive                    = false
+pause_on_fullscreen          = false
+
+[lockscreen]
+enabled          = true
+blurred_desktop  = false
+blur_intensity   = 0.0
+tint_intensity   = 0.0
+transition       = []
+
+[shell]
+font_family               = "JetBrainsMono NF Light"
+corner_radius_scale       = 0.375   # panel radius 16 → 6 px (global scale)
+button_borders            = false
+card_borders              = false
+input_borders             = false
+popup_borders             = false
+popup_shadows             = true
+show_close_buttons        = false
+settings_window_translucent = false
+
+[shell.shadow]
+direction = "down"
+alpha     = 0.35
+
+[shell.panel]
+borders             = false
+border_width        = 0.0
+shadow              = true
+transparency_mode   = "solid"
+list_item_background = false
+launcher_placement  = "floating"
+launcher_position   = "center"
+floating_offset     = 8
+wallpaper_show_names = false
+
+[shell.launcher]
+layout                    = "simple"
+width                     = 600
+compact                   = false
+categories                = false
+category_icons_only       = true
+show_navigation_labels    = false
+show_settings_button      = false
+show_session_button       = false
+show_app_origin_indicator = false
+show_icons                = true
+show_app_actions          = false
+track_usage               = true
+sort_by_usage             = true
+default_view              = "recent"
+
+[bar.default]
+position              = "top"
+thickness             = 30
+background_opacity    = 1.0
+compositor_blur       = false
+border_width          = 1.0
+border                = "outline_variant"
+shadow                = false
+radius                = 0
+radius_top_left       = 0
+radius_top_right      = 0
+radius_bottom_left    = 0
+radius_bottom_right   = 0
+concave_edge_corners  = false
+margin_ends           = 0
+margin_edge           = 0
+padding               = 16
+widget_spacing        = 10
+capsule               = false
+capsule_fill          = "surface_container"
+capsule_opacity       = 0.65
+capsule_thickness     = 0.72
+capsule_radius        = 8.0
+capsule_border_width  = 0.0
+color                 = "on_surface"
+icon_color            = "on_surface"
+font_family           = "JetBrainsMono Nerd Font"
+font_scale            = 1.0
+font_weight           = 500
+hover_highlight       = true
+show_tooltip          = true
+layer                 = "top"
+reserve_space         = true
+start                 = ["workspaces", "media"]
+center                = ["clock"]
+end                   = ["network", "bluetooth", "volume", "brightness", "battery", "session"]
+
+[notification]
+border              = false
+border_width        = 0.0
+background_opacity  = 1.0
+position            = "bottom_right"
+offset_x            = 20
+offset_y            = 8
+width               = 360
+scale               = 0.85
+show_app_name       = true
+show_actions        = true
+max_visible         = 0
+collapse_on_dismiss = true
+
+[osd]
+border              = false
+border_width        = 0.0
+background_opacity  = 1.0
+position            = "top_center"
+scale               = 1.0
+
+[control_center]
+show_avatar_border   = true
+circular_avatar      = true
+width                = 620
+sidebar              = "compact"
+sidebar_section      = "compact"
+show_session_button  = true
+show_shortcut_labels = true
+
+[dock]
+enabled          = false
+border_width     = 0.0
+background_opacity = 0.9
+radius           = 16
+shadow           = true
+compositor_blur  = false
+
+[widget.workspaces]
+show_labels = false
+pill_scale = 0.55
+capsule = false

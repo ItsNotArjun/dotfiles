@@ -1,0 +1,12 @@
+[Unit]
+Description=Lock screen on sleep (swayidle before-sleep -> lock.sh)
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/swayidle -w before-sleep %h/.local/bin/lock.sh
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target
